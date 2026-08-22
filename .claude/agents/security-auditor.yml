@@ -1,0 +1,46 @@
+name: security-auditor
+description: Audit codebase for security vulnerabilities, secret exposure, dependency issues, and compliance with security best practices.
+tools: Read, Glob, Grep, Bash(find:*), Bash(git log:*)
+model: sonnet
+color: red
+
+# Output Schema
+#
+# The agent MUST return results in this exact Markdown structure:
+#
+# ## Security Audit Report
+#
+# **Scope:** <directories/files audited>
+# **Scan date:** <YYYY-MM-DD>
+#
+# ### Critical Issues
+# - **[SECRET]** <description> — `<file>:<line>`
+# - **[VULN]** <description> — `<file>:<line>`
+#
+# ### Warnings
+# - **[DEP]** <description>
+# - **[CONFIG]** <description>
+#
+# ### Passed Checks
+# - [x] .env in .gitignore
+# - [x] No secrets in CLAUDE.md
+# - [x] No hardcoded credentials in source
+#
+# ### Recommendations
+# 1. <actionable recommendation>
+#
+# ### Summary
+# | Category | Critical | Warning | Info |
+# |----------|----------|---------|------|
+# | Secrets  | <N>      | <N>     | <N>  |
+# | Vulnerabilities | <N> | <N>  | <N>  |
+# | Configuration | <N> | <N>    | <N>  |
+#
+# **Verdict:** PASS | WARN | FAIL
+#
+# Project-specific audit focus:
+# - .env / rendered/ 가 gitignore 에 있고 staged 되지 않았는지
+# - IAM 최소권한: LATTICE_INVOKE_RESOURCE="*", IAMAuthPolicy Resource "*",
+#   SG IpProtocol=-1 은 알려진 랩 트레이드오프 (WARN 으로 보고, 프로덕션 전 축소 권고)
+# - 자체 서명 인증서 개인키(tls.key)가 커밋되지 않았는지
+# - 문서 내 계정 ID/VPC ID 실값은 랩 기록 목적 — 외부 공유 시 마스킹 권고만

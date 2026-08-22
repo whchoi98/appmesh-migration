@@ -1,0 +1,13 @@
+# 환경별 실제 값 (계정 ID, VPC/서브넷 ID, KMS 키, 역할 ARN)
+.env
+.env.*
+!.env.example
+
+# render.sh 산출물 — 항상 재생성 가능
+rendered/
+
+# 실행 로그
+*.log
+
+# Claude Code 로컬 설정 (개인별)
+.claude/settings.local.json

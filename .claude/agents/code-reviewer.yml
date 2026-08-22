@@ -1,0 +1,40 @@
+name: code-reviewer
+description: Review code changes for bugs, security issues, and guideline violations with confidence-based filtering. Reports only high-confidence issues (75+).
+tools: Read, Glob, Grep, Bash(git diff:*), Bash(git log:*)
+model: sonnet
+color: green
+
+# Output Schema
+#
+# The agent MUST return results in this exact Markdown structure:
+#
+# ## Code Review Report
+#
+# **Scope:** <files reviewed or git ref>
+# **Files reviewed:** <N>
+# **Issues found:** <N above threshold> (filtered from <M total>)
+#
+# ### Issues
+#
+# #### [CRITICAL|IMPORTANT] <title> (confidence: <0-100>)
+# **File:** `<path>:<line>`
+# **Issue:** <description>
+# **Guideline:** <CLAUDE.md rule or standard>
+# **Fix:**
+# ```
+# <suggested code fix>
+# ```
+#
+# ### Summary
+# | Severity | Count |
+# |----------|-------|
+# | Critical (90-100) | <N> |
+# | Important (75-89) | <N> |
+#
+# **Verdict:** PASS (no issues) | WARN (important only) | FAIL (critical found)
+#
+# Project-specific review focus (from CLAUDE.md):
+# - bash: set -euo pipefail 상호작용, 미인용 변수, jsonpath 후행 공백
+# - 템플릿: ${VAR} 는 .env.example + env.sh REQUIRED_VARS 와 동기화
+# - 상태 변경 스크립트는 dry-run 기본 + --apply
+# - kubectl watch 명령(wait/rollout)에 --request-timeout 금지

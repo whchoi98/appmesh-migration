@@ -1,0 +1,122 @@
+# Runbook: Blue/Green Cutover and Rollback
+
+<a href="#english"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="English"></a>
+<a href="#korean"><img src="https://img.shields.io/badge/lang-한국어-red.svg" alt="Korean"></a>
+
+---
+
+<a id="english"></a>
+
+# English
+
+## Overview
+Switch traffic from the App Mesh stack (blue, `demo`) to the VPC Lattice stack
+(green, `demo-green`) with zero request failures, and roll back when needed.
+
+## When to Use
+- Executing the App Mesh → Lattice migration (recommended path).
+- Rolling traffic back to blue after an incident on green.
+- Tearing down the green stack entirely (full restore).
+
+## Prerequisites
+- `.env` filled from `.env.example`; `bash scripts/render.sh` succeeds.
+- kubectl access to the cluster; Gateway API Controller installed
+  (`bash lattice/install-controller.sh`).
+
+## Procedure
+
+### 1. Plan (no changes)
+```bash
+bash scripts/migrate.sh                      # detects done/pending steps
+bash scripts/migration-dashboard.sh          # current traffic path
+```
+
+### 2. Cutover
+```bash
+bash scripts/migrate.sh --apply              # steps 1-8; done steps are skipped
+# optional hardening:
+bash scripts/migrate.sh --apply --with-auth  # IAMAuthPolicy (edge harness will get 403 — documented)
+bash scripts/migrate.sh --apply --with-tls   # Lattice→Pod re-encryption (backend-tls)
+```
+
+### 3. Watch
+```bash
+bash scripts/migration-dashboard.sh --watch  # GREEN should be ACTIVE
+```
+
+## Verification
+- [ ] Dashboard shows traffic path GREEN · ACTIVE
+- [ ] Checklist item "트래픽 전환 → green" is checked
+- [ ] Blue path still returns 200 (rollback safety):
+      `kubectl -n demo exec deploy/frontend -c app -- curl -s -o /dev/null -w '%{http_code}' http://backend.appmesh-test.local/`
+
+## Rollback
+```bash
+bash bluegreen/switch-edge.sh blue           # instant traffic rollback (lossless)
+bash scripts/rollback.sh                     # full teardown plan
+bash scripts/rollback.sh --apply             # full teardown (confirm prompt; Lattice domain
+                                             # changes on recreation — re-render handles it)
+```
+
+## Notes
+- migrate.sh auto-reverts the edge to blue if post-switch verification fails.
+- Last verified: 2026-08-22
+
+---
+
+<a id="korean"></a>
+
+# 한국어
+
+## 개요
+App Mesh 스택(blue, `demo`)에서 VPC Lattice 스택(green, `demo-green`)으로 요청 실패 없이
+트래픽을 전환하고, 필요 시 롤백합니다.
+
+## 사용 시점
+- App Mesh → Lattice 마이그레이션 실행 (권장 경로).
+- green 장애 시 blue 로 트래픽 롤백.
+- green 스택 전체 철거 (완전 원복).
+
+## 사전 요구 사항
+- `.env.example` 기반으로 `.env` 작성; `bash scripts/render.sh` 성공.
+- 클러스터 kubectl 접근; Gateway API Controller 설치됨
+  (`bash lattice/install-controller.sh`).
+
+## 절차
+
+### 1. 계획 확인 (변경 없음)
+```bash
+bash scripts/migrate.sh                      # 완료/대기 단계 감지
+bash scripts/migration-dashboard.sh          # 현재 트래픽 경로
+```
+
+### 2. 전환
+```bash
+bash scripts/migrate.sh --apply              # 1~8단계; 완료 단계는 SKIP
+# 선택적 강화:
+bash scripts/migrate.sh --apply --with-auth  # IAMAuthPolicy (edge 하네스는 403 — 문서화된 제약)
+bash scripts/migrate.sh --apply --with-tls   # Lattice→Pod 재암호화 (backend-tls)
+```
+
+### 3. 관찰
+```bash
+bash scripts/migration-dashboard.sh --watch  # GREEN 이 ACTIVE 여야 함
+```
+
+## 검증
+- [ ] 대시보드 트래픽 경로가 GREEN · ACTIVE
+- [ ] 체크리스트 "트래픽 전환 → green" 항목 ✔
+- [ ] blue 경로가 여전히 200 (롤백 안전성):
+      `kubectl -n demo exec deploy/frontend -c app -- curl -s -o /dev/null -w '%{http_code}' http://backend.appmesh-test.local/`
+
+## 롤백
+```bash
+bash bluegreen/switch-edge.sh blue           # 즉시 트래픽 롤백 (무손실)
+bash scripts/rollback.sh                     # 전체 철거 계획
+bash scripts/rollback.sh --apply             # 전체 철거 (확인 프롬프트; 재생성 시 Lattice
+                                             # 도메인이 바뀜 — 재렌더링이 자동 반영)
+```
+
+## 참고
+- migrate.sh 는 전환 후 검증 실패 시 edge 를 blue 로 자동 복귀시킵니다.
+- 최종 검증일: 2026-08-22

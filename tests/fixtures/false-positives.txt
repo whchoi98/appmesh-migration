@@ -1,0 +1,9 @@
+# False positive samples — secret-scan.sh 가 잡으면 안 되는 형태.
+
+dGhpcyBpcyBhIHRlc3Q=                                          # 일반 base64
+password = ""                                                  # 빈 비밀번호
+API_KEY=""                                                     # 빈 플레이스홀더
+061525506239                                                   # AWS 계정 ID (식별자, 시크릿 아님)
+vpc-0151a6dcd10c1c738                                          # VPC ID (식별자)
+backend-demo-green.vpc-lattice-svcs.ap-northeast-2.on.aws      # Lattice 도메인
+arn:aws:iam::000000000000:role/example-role                    # IAM Role ARN (식별자)
