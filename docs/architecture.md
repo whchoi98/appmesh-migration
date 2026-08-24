@@ -120,6 +120,7 @@ flowchart LR
   `certificateRefs: name: unused` satisfies the Gateway API CEL rule only.
 
 ## Operations
+- Detailed migration procedure: see [docs/migration-procedure.md](migration-procedure.md)
 - Cutover/Rollback: see [docs/runbooks/bluegreen-cutover.md](runbooks/bluegreen-cutover.md)
 - Full procedure runbook: see [README.md](../README.md), measured results: [MIGRATION-GUIDE.md](../MIGRATION-GUIDE.md)
 
@@ -237,5 +238,6 @@ flowchart LR
   `certificateRefs: name: unused` 는 Gateway API CEL 규칙 충족용.
 
 ## 운영
+- 마이그레이션 상세 절차서: [docs/migration-procedure.md](migration-procedure.md)
 - 전환/롤백: [docs/runbooks/bluegreen-cutover.md](runbooks/bluegreen-cutover.md)
 - 전체 절차 런북: [README.md](../README.md), 실측 결과: [MIGRATION-GUIDE.md](../MIGRATION-GUIDE.md)

@@ -8,6 +8,7 @@ assert_json_valid ".mcp.json is valid JSON" ".mcp.json"
 # --- File existence ---
 assert_file_exists "Root CLAUDE.md" "CLAUDE.md"
 assert_file_exists "docs/architecture.md" "docs/architecture.md"
+assert_file_exists "docs/migration-procedure.md" "docs/migration-procedure.md"
 assert_file_exists "docs/onboarding.md" "docs/onboarding.md"
 assert_file_exists "ADR template" "docs/decisions/.template.md"
 assert_file_exists "Runbook: bluegreen-cutover" "docs/runbooks/bluegreen-cutover.md"
