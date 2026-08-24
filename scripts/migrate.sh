@@ -232,10 +232,17 @@ run_5() {
 }
 
 run_6() {
-  local code
-  code="$(http_code_in "$GREEN_NAMESPACE" deploy/frontend app '"$BACKEND_URL/"')"
-  [ "$code" = 200 ] || die "green 검증 실패 (HTTP ${code:-없음}) — 프록시 로그: kubectl -n $GREEN_NAMESPACE logs deploy/frontend -c sigv4-proxy"
-  ok "green: frontend → sigv4-proxy → Lattice → backend 200"
+  # Route 생성 직후에는 Lattice 서비스/타겟이 아직 프로비저닝 중이라 일시적으로
+  # connection reset(502)이 난다(실측: 생성 ~1분 내 502 → 이후 200). 단발 판정 대신 폴링.
+  local code="" waited=0
+  echo "green 경로 검증 — Lattice 프로비저닝 지연을 고려해 최대 120s 재시도..."
+  while [ "$waited" -lt 120 ]; do
+    code="$(http_code_in "$GREEN_NAMESPACE" deploy/frontend app '"$BACKEND_URL/"')"
+    [ "$code" = 200 ] && break
+    sleep 5; waited=$((waited + 5))
+  done
+  [ "$code" = 200 ] || die "green 검증 실패 (HTTP ${code:-없음}, ${waited}s 재시도) — 프록시 로그: kubectl -n $GREEN_NAMESPACE logs deploy/frontend -c sigv4-proxy"
+  ok "green: frontend → sigv4-proxy → Lattice → backend 200 (${waited}s 후 안정)"
   if kq -n "$APP_NAMESPACE" get deploy frontend >/dev/null; then
     code="$(http_code_in "$APP_NAMESPACE" deploy/frontend app "http://backend.${CLOUDMAP_NAMESPACE}/")"
     if [ "$code" = 200 ]; then
@@ -354,10 +361,17 @@ run_10() {
   k apply -f "$R/bluegreen/07-backend-tls.yaml"
   kubectl -n "$GREEN_NAMESPACE" rollout status deploy/backend-tls --timeout=300s
   kubectl -n "$GREEN_NAMESPACE" rollout status deploy/backend-tls-client --timeout=300s
-  local code
-  code="$(http_code_in "$GREEN_NAMESPACE" deploy/backend-tls-client app '"$BACKEND_TLS_URL/"')"
-  [ "$code" = 200 ] || die "backend-tls 검증 실패 (HTTP ${code:-없음})"
-  ok "end-to-end 암호화 경로 200 (client → Lattice(https) → Pod(8443 TLS))"
+  # 신규 Lattice 서비스는 Host 등록이 데이터플레인에 전파되기 전 404 를 반환한다
+  # (실측: 생성 ~1분 내 404 → 이후 200). run_6 의 502 와 같은 프로비저닝 창 — 폴링으로 판정.
+  local code="" waited=0
+  echo "end-to-end 경로 검증 — Lattice 프로비저닝 지연을 고려해 최대 120s 재시도..."
+  while [ "$waited" -lt 120 ]; do
+    code="$(http_code_in "$GREEN_NAMESPACE" deploy/backend-tls-client app '"$BACKEND_TLS_URL/"')"
+    [ "$code" = 200 ] && break
+    sleep 5; waited=$((waited + 5))
+  done
+  [ "$code" = 200 ] || die "backend-tls 검증 실패 (HTTP ${code:-없음}, ${waited}s 재시도)"
+  ok "end-to-end 암호화 경로 200 (client → Lattice(https) → Pod(8443 TLS), ${waited}s 후 안정)"
 }
 
 # ── 계획 출력 ────────────────────────────────────────────────────────────────

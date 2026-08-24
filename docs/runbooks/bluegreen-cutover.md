@@ -63,6 +63,9 @@ bash scripts/rollback.sh --apply             # full teardown (confirm prompt; La
 - IAMAuthPolicy enforcement propagates per path/connection: right after apply, a direct
   unsigned call may already return 403 while the edge path still returns 200 for tens of
   seconds (measured 2026-08-24). migrate.sh polls until the edge converges to 403.
+- Newly created Lattice services have a provisioning window (~1 min, measured): connection
+  reset/502 while the listener readies, then 404 until the Host registration reaches the
+  shared data plane, then 200. migrate.sh verification steps poll through this window.
 - Last verified: 2026-08-24 (full cycle: rollback → migrate → 300-request zero-failure
   measurement → auth → e2e TLS)
 
@@ -126,4 +129,7 @@ bash scripts/rollback.sh --apply             # 전체 철거 (확인 프롬프�
 - IAMAuthPolicy 는 경로/커넥션별로 순차 반영됩니다: apply 직후 직접 무서명 호출은 403인데
   edge 경로는 수십 초간 200이 유지될 수 있습니다 (2026-08-24 실측). migrate.sh 가 edge 의
   403 수렴까지 폴링합니다.
+- 신규 생성된 Lattice 서비스에는 프로비저닝 창(~1분, 실측)이 있습니다: 리스너 준비 전에는
+  connection reset/502, Host 등록이 데이터플레인에 전파되기 전에는 404, 이후 200.
+  migrate.sh 의 검증 단계들이 이 창을 폴링으로 통과합니다.
 - 최종 검증일: 2026-08-24 (전체 사이클: 원복 → 마이그레이션 → 300요청 무실패 실측 → 인증 → e2e TLS)
