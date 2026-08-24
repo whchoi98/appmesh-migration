@@ -28,6 +28,7 @@ done
 PROJECT_SCRIPTS=(
     scripts/env.sh scripts/render.sh scripts/migrate.sh scripts/rollback.sh
     scripts/migration-dashboard.sh scripts/grant-lattice-invoke.sh
+    scripts/measure-cutover.sh
     scripts/setup.sh scripts/install-hooks.sh
     bluegreen/switch-edge.sh bluegreen/create-green-irsa.sh bluegreen/create-backend-tls-cert.sh
     appmesh/install-controller.sh appmesh/create-irsa.sh

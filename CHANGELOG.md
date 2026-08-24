@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lattice→Pod re-encryption stack for end-to-end TLS (`bluegreen/07-backend-tls.yaml.tpl`,
   `bluegreen/create-backend-tls-cert.sh`)
 - sigv4-proxy auto-injection with webhook safety patches and injection-gap detector (`sigv4-inject/`)
+- Parameterized zero-downtime cutover measurement tool with failure-index reporting
+  (`scripts/measure-cutover.sh`); full cycle verified live (rollback → migrate →
+  300-request zero-failure measurement → auth → e2e TLS)
+- Dashboard enhancements: dynamic IAM-auth state on the GREEN path and stale sigv4
+  `--host` detection after route recreation
 - Claude Code project structure: root/module CLAUDE.md, hooks, skills, commands, agents,
   architecture doc, ADRs, runbook, reference docs, and harness test suite
 
@@ -52,6 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - end-to-end TLS 를 위한 Lattice→Pod 재암호화 스택 (`bluegreen/07-backend-tls.yaml.tpl`,
   `bluegreen/create-backend-tls-cert.sh`)
 - 웹훅 안전장치 패치와 주입 누락 탐지기를 갖춘 sigv4-proxy 자동 주입 (`sigv4-inject/`)
+- 실패 인덱스 보고를 갖춘 무중단 전환 측정 도구 (`scripts/measure-cutover.sh`);
+  전체 사이클 라이브 검증 완료 (원복 → 마이그레이션 → 300요청 무실패 실측 → 인증 → e2e TLS)
+- 대시보드 보강: GREEN 경로의 IAM 인증 상태 동적 표시, Route 재생성 후 sigv4
+  `--host` 스테일 감지
 - Claude Code 프로젝트 구조: 루트/모듈 CLAUDE.md, hooks, skills, commands, agents,
   아키텍처 문서, ADR, 런북, 레퍼런스 문서, 하네스 테스트 스위트
 

@@ -315,9 +315,22 @@ run_9() {
   code="$(http_code_in "$GREEN_NAMESPACE" deploy/frontend app '"$BACKEND_URL/"')"
   [ "$code" = 200 ] || die "인증 적용 후 서명 경로 검증 실패 (HTTP ${code:-없음}) — Principal/Invoke 권한을 확인하세요"
   ok "서명 경로(green frontend) 200 — mTLS 동등 인가 동작 (무서명 403 / 서명 200)"
+  # 정책 반영은 경로/커넥션별로 지연된다(실측: 직접 호출 403 수렴 후에도 edge 는
+  # 수십 초간 200). 순간값을 찍지 말고 수렴할 때까지 짧게 폴링한다.
   if [ "$(edge_color)" = green ]; then
-    code="$(http_code_in bg-edge deploy/edge nginx "http://localhost/")"
-    echo "  edge(무서명) → HTTP ${code:-없음} (403 이 정상 — 서비스 단위 인가가 작동한다는 뜻)"
+    echo "  edge(무서명) 경로의 403 수렴 확인(최대 60s — 반영은 경로별로 지연될 수 있음)..."
+    local waited=0
+    code=""
+    while [ "$waited" -lt 60 ]; do
+      code="$(http_code_in bg-edge deploy/edge nginx "http://localhost/")"
+      [ "$code" = 403 ] && break
+      sleep 5; waited=$((waited + 5))
+    done
+    if [ "$code" = 403 ]; then
+      echo "  edge(무서명) → 403 (정상 — 서비스 단위 인가 작동, ${waited}s 후 수렴)"
+    else
+      warn "edge(무서명) → HTTP ${code:-없음} — 60s 내 403 미수렴. 전파 지연일 수 있으니 잠시 후 재확인하세요"
+    fi
   fi
 }
 

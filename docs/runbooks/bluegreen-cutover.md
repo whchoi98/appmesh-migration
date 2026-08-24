@@ -60,7 +60,11 @@ bash scripts/rollback.sh --apply             # full teardown (confirm prompt; La
 
 ## Notes
 - migrate.sh auto-reverts the edge to blue if post-switch verification fails.
-- Last verified: 2026-08-22
+- IAMAuthPolicy enforcement propagates per path/connection: right after apply, a direct
+  unsigned call may already return 403 while the edge path still returns 200 for tens of
+  seconds (measured 2026-08-24). migrate.sh polls until the edge converges to 403.
+- Last verified: 2026-08-24 (full cycle: rollback → migrate → 300-request zero-failure
+  measurement → auth → e2e TLS)
 
 ---
 
@@ -119,4 +123,7 @@ bash scripts/rollback.sh --apply             # 전체 철거 (확인 프롬프�
 
 ## 참고
 - migrate.sh 는 전환 후 검증 실패 시 edge 를 blue 로 자동 복귀시킵니다.
-- 최종 검증일: 2026-08-22
+- IAMAuthPolicy 는 경로/커넥션별로 순차 반영됩니다: apply 직후 직접 무서명 호출은 403인데
+  edge 경로는 수십 초간 200이 유지될 수 있습니다 (2026-08-24 실측). migrate.sh 가 edge 의
+  403 수렴까지 폴링합니다.
+- 최종 검증일: 2026-08-24 (전체 사이클: 원복 → 마이그레이션 → 300요청 무실패 실측 → 인증 → e2e TLS)

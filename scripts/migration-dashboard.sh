@@ -86,7 +86,7 @@ render_dashboard() {
   local mesh_ok=0 vn=0 vs=0 blue_pods="" green_pods=""
   local routes="" iap="" irsa_ok=0
   local ck_ctrl=0 ck_gw=0 ck_irsa=0 ck_stack=0 ck_fe=0
-  local ck_edge=0 ck_switch=0 ck_auth=0 ck_tls=0 ck_cleanup=0
+  local ck_edge=0 ck_switch=0 ck_auth=0 ck_tls=0 ck_cleanup=0 fe_stale=0
   if [ "$reachable" -eq 1 ]; then
     color="$(edge_color)"
     edge_ready="$(kq -n bg-edge get deploy edge -o jsonpath='{.status.readyReplicas}/{.spec.replicas}')" || true
@@ -104,6 +104,18 @@ render_dashboard() {
     iap="$(kq -n "$GREEN_NAMESPACE" get iamauthpolicies.application-networking.k8s.aws \
       -o jsonpath='{range .items[*]}{.metadata.name}  {end}')" || true
     resolve_sa_role_arn "$GREEN_NAMESPACE" frontend >/dev/null && irsa_ok=1
+
+    # Route 재생성으로 도메인이 바뀌면 frontend 의 sigv4 --host 가 구 도메인으로 남는다.
+    # 스테일이면 재렌더링+재배포가 필요하므로 대시보드에서 즉시 드러낸다.
+    local _dom _feargs
+    _dom="$(resolve_httproute_domain "$GREEN_NAMESPACE" backend)" || _dom=""
+    if [ -n "$_dom" ] && kq -n "$GREEN_NAMESPACE" get deploy frontend >/dev/null; then
+      _feargs="$(kq -n "$GREEN_NAMESPACE" get deploy frontend \
+        -o jsonpath='{.spec.template.spec.containers[*].args}')" || _feargs=""
+      if [ -n "$_feargs" ] && ! echo "$_feargs" | grep -qF "$_dom"; then
+        fe_stale=1
+      fi
+    fi
 
     # ── 체크리스트 판정 (클러스터 불통 시에는 낭비 호출 없이 건너뜀) ──────
     ck_ctrl="$ctrl_ready"; ck_irsa="$irsa_ok"
@@ -138,6 +150,13 @@ render_dashboard() {
     green) aG="${GRN}${BLD}" dG="═▶" aB="${DIM}" dB="┄▶" tagG=" ◀ ACTIVE" ;;
     *)     aB="${DIM}" dB="┄▶" aG="${DIM}" dG="┄▶" ;;
   esac
+  # 인증 상태를 GREEN 경로 라벨에 동적으로 반영 (edge 하네스는 무서명이므로 auth ON 이면 403)
+  local green_note
+  if [ "$ck_auth" -eq 1 ]; then
+    green_note="https · IAM auth ${YEL}ON${RST}${aG} — 무서명 edge 는 403 (문서화된 제약)"
+  else
+    green_note="https · IAM auth OFF — 무서명 통과"
+  fi
   echo "${BLD}── 트래픽 경로 (edge 데이터패스) ────────────────────────────────────────${RST}"
   if [ "$color" = none ]; then
     echo "   client ─▶ ${DIM}[ edge 미배포 ]${RST} — 진입점 전환 전 단계입니다"
@@ -145,7 +164,7 @@ render_dashboard() {
     echo "   client ─▶ [ edge ${edge_ready:-?} ]"
   fi
   echo "              ├─${dB} ${aB}BLUE  · edge ─▶ backend.${CLOUDMAP_NAMESPACE} (http, App Mesh/Cloud Map)${RST}${BLU}${tagB}${RST}"
-  echo "              └─${dG} ${aG}GREEN · edge ─▶ Lattice backend 도메인 (https, 무서명 — IAMAuthPolicy 적용 시 403)${RST}${GRN}${tagG}${RST}"
+  echo "              └─${dG} ${aG}GREEN · edge ─▶ Lattice backend 도메인 (${green_note}${aG})${RST}${GRN}${tagG}${RST}"
   echo "   ${DIM}앱 내부 호출 경로: demo frontend ─▶ envoy ─▶ backend · demo-green frontend ─▶ sigv4 ─▶ Lattice ─▶ backend${RST}"
   echo
 
@@ -166,6 +185,10 @@ render_dashboard() {
     echo "   HTTPRoute: ${DIM}없음${RST}"
   fi
   if [ -n "$green_pods" ]; then echo "$green_pods"; else echo "     ${DIM}(pod 없음)${RST}"; fi
+  if [ "$fe_stale" -eq 1 ]; then
+    echo "   ${RED}⚠ frontend sigv4 --host 가 현재 Route 도메인과 불일치 (Route 재생성으로 도메인 변경)${RST}"
+    echo "   ${RED}  → bash scripts/migrate.sh --apply 로 재렌더링+재배포 필요${RST}"
+  fi
   echo
 
   echo "${BLD}── GATEWAY (${LATTICE_SYSTEM_NAMESPACE}) ────────────────────────────────${RST}"

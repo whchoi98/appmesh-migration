@@ -11,6 +11,7 @@
   플레이스홀더 가드, 전환 실패 시 blue 자동 복귀)
 - `rollback.sh` — 원복: 트래픽 blue 복귀 + green 전체 철거 (기본 dry-run, fail-closed 게이트)
 - `migration-dashboard.sh` — 읽기 전용 TUI (`--watch`), 클러스터 상태에서 체크리스트 추론
+- `measure-cutover.sh` — 전환 무중단 측정 (요청 수·간격 인자화, 부록 C 방식; 실패 시 exit 1)
 - `grant-lattice-invoke.sh` — Invoke IAM 권한 (기본 dry-run)
 
 ## Rules

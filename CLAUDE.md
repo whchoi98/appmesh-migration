@@ -51,6 +51,7 @@ bash scripts/migrate.sh                      # blue/green 마이그레이션 계
 bash scripts/migrate.sh --apply              # 실행 — 완료 단계 SKIP, --with-auth/--with-tls 선택
 bash scripts/migration-dashboard.sh --watch  # 전환 상태 실시간 시각화 (읽기 전용)
 bash bluegreen/switch-edge.sh {blue|green}   # 즉시 트래픽 전환/롤백
+bash scripts/measure-cutover.sh 300 0.2      # 전환 무중단 측정 (edge 경유 연속 요청 집계)
 bash scripts/rollback.sh                     # 원복 계획 (--apply 시 green 전체 철거)
 bash tests/run-all.sh                        # 하네스 테스트
 ```
