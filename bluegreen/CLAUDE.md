@@ -2,7 +2,7 @@
 
 ## Role
 blue(demo)를 건드리지 않고 green(demo-green) 스택을 병행 구축한 뒤 진입점(edge)만 전환하는
-blue/green cutover 구현. 실측: 전환·롤백 269 요청 실패 0건 (ADR-001).
+blue/green cutover 구현. 실측: 전환·롤백 실패 0건 — 1차 269요청 + 재검증 300요청 × 2회 (ADR-001).
 
 ## Key Files
 - `00-namespace.yaml.tpl` — demo-green (**mesh 라벨 없음** → 사이드카 미주입·Cloud Map 미등록)

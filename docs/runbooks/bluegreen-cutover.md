@@ -39,13 +39,22 @@ bash scripts/migrate.sh --apply --with-auth  # IAMAuthPolicy (edge harness will 
 bash scripts/migrate.sh --apply --with-tls   # Lattice→Pod re-encryption (backend-tls)
 ```
 
-### 3. Watch
+### 3. Measure (before enabling auth)
+```bash
+# Terminal A — 300 requests × 0.2s; exit 1 on any failure
+bash scripts/measure-cutover.sh 300 0.2
+# Terminal B — switch inside the measurement window
+bash bluegreen/switch-edge.sh blue && sleep 10 && bash bluegreen/switch-edge.sh green
+```
+
+### 4. Watch
 ```bash
 bash scripts/migration-dashboard.sh --watch  # GREEN should be ACTIVE
 ```
 
 ## Verification
 - [ ] Dashboard shows traffic path GREEN · ACTIVE
+- [ ] `measure-cutover.sh` reports 0 failures (measured before auth is applied)
 - [ ] Checklist item "트래픽 전환 → green" is checked
 - [ ] Blue path still returns 200 (rollback safety):
       `kubectl -n demo exec deploy/frontend -c app -- curl -s -o /dev/null -w '%{http_code}' http://backend.appmesh-test.local/`
@@ -105,13 +114,22 @@ bash scripts/migrate.sh --apply --with-auth  # IAMAuthPolicy (edge 하네스는 
 bash scripts/migrate.sh --apply --with-tls   # Lattice→Pod 재암호화 (backend-tls)
 ```
 
-### 3. 관찰
+### 3. 무중단 측정 (인증 적용 전)
+```bash
+# 터미널 A — 300회 × 0.2s; 실패 시 exit 1
+bash scripts/measure-cutover.sh 300 0.2
+# 터미널 B — 측정 창 안에서 전환
+bash bluegreen/switch-edge.sh blue && sleep 10 && bash bluegreen/switch-edge.sh green
+```
+
+### 4. 관찰
 ```bash
 bash scripts/migration-dashboard.sh --watch  # GREEN 이 ACTIVE 여야 함
 ```
 
 ## 검증
 - [ ] 대시보드 트래픽 경로가 GREEN · ACTIVE
+- [ ] `measure-cutover.sh` 실패 0건 (인증 적용 전 측정분)
 - [ ] 체크리스트 "트래픽 전환 → green" 항목 ✔
 - [ ] blue 경로가 여전히 200 (롤백 안전성):
       `kubectl -n demo exec deploy/frontend -c app -- curl -s -o /dev/null -w '%{http_code}' http://backend.appmesh-test.local/`

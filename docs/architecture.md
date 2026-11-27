@@ -52,7 +52,7 @@ so there is no DNS-stale window.
 ### Tooling Layer
 - **scripts/env.sh** — `.env` loading, validation, `resolve_*` helpers (single source of truth).
 - **scripts/render.sh** — `*.yaml.tpl` → `rendered/` with envsubst allowlist and placeholder sentinels.
-- **scripts/migrate.sh / rollback.sh / migration-dashboard.sh** — orchestration, full teardown, live TUI.
+- **scripts/migrate.sh / rollback.sh / migration-dashboard.sh / measure-cutover.sh** — orchestration, full teardown, live TUI, zero-downtime measurement.
 
 ## Full Architecture Diagram
 
@@ -107,11 +107,12 @@ flowchart LR
 | cluster.yaml.tpl (eksctl) | EKS 1.33, managed nodegroup, KMS secrets encryption, addons | Private-subnet cluster in existing VPC |
 | lattice/install-controller.sh | Gateway API CRDs, controller IRSA, SG prefix-list rules | Creates/attaches Lattice Service Network |
 | appmesh/install-controller.sh | App Mesh controller, Cloud Map private DNS namespace | AS-IS stack (to be removed in Phase 6) |
+| sigv4-inject/install-controller.sh | sigv4-proxy admission controller + patched webhook | Optional sidecar auto-injection (Appendix D) |
 
 ## Key Design Decisions
 
 - **Blue/green over in-place** — in-place cutover leaves a 4.5–5 min DNS blackhole (Cloud Map TTL 300s,
-  measured); blue/green measured 0 failures in 269 requests. See ADR-001.
+  measured); blue/green measured 0 failures (269 + 300 + 300 requests). See ADR-001.
 - **Keep cache on ClusterIP** — plaintext TCP cannot move to Lattice (SNI-based TLS passthrough only,
   no TCP health checks, no IAMAuthPolicy on passthrough). See ADR-002.
 - **SigV4 + IAMAuthPolicy replaces mTLS** — pod IAM role becomes the identity (was: cert SAN);
@@ -170,7 +171,7 @@ DNS stale 구간이 없습니다.
 ### 도구 계층
 - **scripts/env.sh** — `.env` 로딩·검증, `resolve_*` 헬퍼 (단일 진실 원천).
 - **scripts/render.sh** — `*.yaml.tpl` → `rendered/`, envsubst allowlist 와 플레이스홀더 센티널.
-- **scripts/migrate.sh / rollback.sh / migration-dashboard.sh** — 오케스트레이션, 전체 원복, 실시간 TUI.
+- **scripts/migrate.sh / rollback.sh / migration-dashboard.sh / measure-cutover.sh** — 오케스트레이션, 전체 원복, 실시간 TUI, 무중단 측정.
 
 ## 전체 아키텍처 다이어그램
 
@@ -225,11 +226,12 @@ flowchart LR
 | cluster.yaml.tpl (eksctl) | EKS 1.33, managed nodegroup, KMS secrets 암호화, addons | 기존 VPC 프라이빗 서브넷 클러스터 |
 | lattice/install-controller.sh | Gateway API CRD, 컨트롤러 IRSA, SG prefix list 허용 | Lattice Service Network 생성·연결 |
 | appmesh/install-controller.sh | App Mesh 컨트롤러, Cloud Map 프라이빗 DNS 네임스페이스 | AS-IS 스택 (Phase 6 에서 제거 예정) |
+| sigv4-inject/install-controller.sh | sigv4-proxy admission controller + 패치된 웹훅 | 선택적 사이드카 자동 주입 (부록 D) |
 
 ## 핵심 설계 결정
 
 - **in-place 대신 blue/green** — in-place 전환은 DNS 블랙홀 4.5~5분(Cloud Map TTL 300s, 실측);
-  blue/green 은 269 요청 실패 0건 실측. ADR-001 참조.
+  blue/green 은 실패 0건 실측(269 + 300 + 300 요청). ADR-001 참조.
 - **cache 는 ClusterIP 유지** — 평문 TCP 는 Lattice 전환 불가(SNI 기반 TLS passthrough 만 지원,
   TCP 헬스체크 미지원, passthrough 에 IAMAuthPolicy 불가). ADR-002 참조.
 - **mTLS 를 SigV4 + IAMAuthPolicy 로 대체** — 신원이 인증서 SAN 에서 Pod IAM Role 로 전환;

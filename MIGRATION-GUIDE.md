@@ -1269,10 +1269,17 @@ Appmesh-migration/
 ├── README.md                          # 실행 런북
 ├── .env.example                       # 환경값 템플릿 (커밋 대상)
 ├── .env                               # 실제 값 (gitignore)
+├── CLAUDE.md / CHANGELOG.md           # 프로젝트 컨텍스트 / 변경 이력
 ├── scripts/
-│   ├── env.sh                         # .env 로딩 + 필수값 검증
+│   ├── env.sh                         # .env 로딩 + 필수값 검증 (ENV_FILE 로 다중 환경)
 │   ├── render.sh                      # *.yaml.tpl → rendered/
-│   └── grant-lattice-invoke.sh        # Phase 4 선행 IAM 권한 (기본 dry-run)
+│   ├── grant-lattice-invoke.sh        # Phase 4 선행 IAM 권한 (기본 dry-run)
+│   ├── migrate.sh                     # Phase 3-BG 오케스트레이션 (기본 dry-run)
+│   ├── rollback.sh                    # 원복 — green 전체 철거 (기본 dry-run)
+│   ├── migration-dashboard.sh         # 전환 상태 시각화 (읽기 전용)
+│   ├── measure-cutover.sh             # 무중단 전환 측정 (요청 수·간격 인자화)
+│   ├── setup.sh                       # 신규 개발자 셋업
+│   └── install-hooks.sh               # git hooks 설치
 ├── cluster.yaml.tpl                   # eksctl (프라이빗 노드)
 ├── appmesh/                           # AS-IS
 │   ├── install-controller.sh
@@ -1284,7 +1291,7 @@ Appmesh-migration/
 ├── lattice/                           # TO-BE — 번호 = 적용 순서
 │   ├── install-controller.sh
 │   ├── 00-gatewayclass.yaml.tpl       # 차트가 안 만들어줌
-│   ├── 01-gateway.yaml.tpl            # Gateway 단일 정의 (http + tls)
+│   ├── 01-gateway.yaml.tpl            # Gateway 단일 정의 (http:80 / https:443 / tls:8443)
 │   ├── 02-backend-route.yaml.tpl      # HTTPRoute + TargetGroupPolicy
 │   ├── 03-frontend-sigv4.yaml.tpl     # Phase 3 — sigv4-proxy 사이드카
 │   ├── 04-iamauthpolicy.yaml.tpl      # Phase 4 — mTLS 대체 인가
@@ -1300,9 +1307,13 @@ Appmesh-migration/
 │   ├── 04-frontend.yaml.tpl           # sigv4-proxy, 엔드포인트를 스펙에 고정
 │   ├── 05-iamauthpolicy.yaml.tpl      # green 전용 인가
 │   ├── 06-edge.yaml.tpl               # 진입점 시뮬레이터 (테스트 하네스)
-│   └── 07-backend-tls.yaml.tpl        # Lattice→Pod 재암호화 (end-to-end 암호화)
+│   ├── 07-backend-tls.yaml.tpl        # Lattice→Pod 재암호화 (end-to-end 암호화)
+│   └── create-backend-tls-cert.sh     # 재암호화용 자체 서명 인증서 Secret
 ├── sigv4-inject/                      # 사이드카 자동 주입 (부록 D)
 │   ├── install-controller.sh          # 어드미션 컨트롤러 (웹훅 안전장치 포함)
+│   ├── check-injection.sh             # 주입 누락 탐지 (failurePolicy=Ignore 대비)
 │   └── frontend-autoinject.yaml.tpl   # 어노테이션 기반 주입 예시
+├── docs/                              # architecture, migration-procedure, ADR, runbook, reference
+├── tests/                             # 하네스 테스트 (bash tests/run-all.sh)
 └── rendered/                          # 생성물 (gitignore)
 ```

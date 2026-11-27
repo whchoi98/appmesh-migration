@@ -23,9 +23,10 @@ appmesh/         - AS-IS App Mesh 스택 (Mesh/VirtualNode/VirtualService, 컨�
 lattice/         - TO-BE Lattice 스택 (GatewayClass/Gateway/HTTPRoute/IAMAuthPolicy, 번호 = 적용 순서)
 bluegreen/       - blue/green 전환 (demo-green 스택, edge 하네스, switch-edge.sh)
 sigv4-inject/    - sigv4-proxy 사이드카 자동 주입 (admission controller, 선택)
-scripts/         - env.sh(공용 모듈), render.sh, migrate.sh, rollback.sh, migration-dashboard.sh
+scripts/         - env.sh(공용), render.sh, grant-lattice-invoke.sh, migrate.sh, rollback.sh,
+                   migration-dashboard.sh, measure-cutover.sh, setup.sh, install-hooks.sh
 rendered/        - render.sh 산출물 (gitignore, 항상 재생성 가능)
-docs/            - architecture, ADR, runbook, reference
+docs/            - architecture, migration-procedure(상세 절차서), onboarding, ADR, runbook, reference
 tests/           - 하네스 검증 (bash tests/run-all.sh)
 .claude/         - Claude 설정, hooks, skills, commands, agents
 ```

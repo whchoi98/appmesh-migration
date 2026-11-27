@@ -16,9 +16,10 @@ subnets, KMS, role ARNs) into every manifest.
 |---|---|---|
 | Cluster definition | `cluster.yaml.tpl` | eksctl ClusterConfig — EKS 1.33, private subnets, KMS secrets encryption, addons |
 | Env schema | `.env.example` | All ~50 environment keys with usage comments (committed) |
-| Env loader | `scripts/env.sh` | Loading, format validation, REQUIRED_VARS check, resolve_* helpers |
+| Env loader | `scripts/env.sh` | Loading, format validation, REQUIRED_VARS check, resolve_* helpers; `ENV_FILE=.env.stage` switches environments |
 | Renderer | `scripts/render.sh` | `*.yaml.tpl` → `rendered/` with envsubst allowlist, placeholder sentinels, unsubstituted-var guard |
 | Orchestration | `scripts/migrate.sh`, `scripts/rollback.sh` | Plan/apply lifecycle over the rendered manifests |
+| Observability | `scripts/migration-dashboard.sh`, `scripts/measure-cutover.sh` | Read-only state view and zero-downtime measurement |
 
 ### 3. Key Decisions
 - envsubst allowlist (SUBST_VARS from .env keys only) — prevents corrupting `$` tokens in manifests
@@ -48,9 +49,10 @@ KMS, 역할 ARN)을 매니페스트에 주입하는 `.env` → envsubst 렌더�
 |---|---|---|
 | 클러스터 정의 | `cluster.yaml.tpl` | eksctl ClusterConfig — EKS 1.33, 프라이빗 서브넷, KMS secrets 암호화, addons |
 | 환경 스키마 | `.env.example` | 약 50개 환경 키와 사용 주석 (커밋 대상) |
-| 환경 로더 | `scripts/env.sh` | 로딩, 형식 검증, REQUIRED_VARS 검사, resolve_* 헬퍼 |
+| 환경 로더 | `scripts/env.sh` | 로딩, 형식 검증, REQUIRED_VARS 검사, resolve_* 헬퍼; `ENV_FILE=.env.stage` 로 다중 환경 전환 |
 | 렌더러 | `scripts/render.sh` | `*.yaml.tpl` → `rendered/`, envsubst allowlist, 플레이스홀더 센티널, 미치환 변수 가드 |
 | 오케스트레이션 | `scripts/migrate.sh`, `scripts/rollback.sh` | 렌더된 매니페스트에 대한 plan/apply 라이프사이클 |
+| 관측 | `scripts/migration-dashboard.sh`, `scripts/measure-cutover.sh` | 읽기 전용 상태 뷰와 무중단 측정 |
 
 ### 3. 주요 결정
 - envsubst allowlist (SUBST_VARS 는 .env 키만) — 매니페스트 내 무관한 `$` 토큰 오염 방지

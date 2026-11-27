@@ -15,27 +15,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-08-24
+
 ### Added
-- Blue/green migration orchestration script with plan/apply lifecycle, step detection,
-  placeholder guards, and automatic blue fallback (`scripts/migrate.sh`)
-- Full-teardown rollback script with fail-closed gates and bounded finalizer waits (`scripts/rollback.sh`)
-- Read-only shell migration dashboard with live traffic-path visualization (`scripts/migration-dashboard.sh`)
-- Lattice→Pod re-encryption stack for end-to-end TLS (`bluegreen/07-backend-tls.yaml.tpl`,
-  `bluegreen/create-backend-tls-cert.sh`)
-- sigv4-proxy auto-injection with webhook safety patches and injection-gap detector (`sigv4-inject/`)
-- Parameterized zero-downtime cutover measurement tool with failure-index reporting
-  (`scripts/measure-cutover.sh`); full cycle verified live (rollback → migrate →
-  300-request zero-failure measurement → auth → e2e TLS)
-- Dashboard enhancements: dynamic IAM-auth state on the GREEN path and stale sigv4
-  `--host` detection after route recreation
-- Claude Code project structure: root/module CLAUDE.md, hooks, skills, commands, agents,
-  architecture doc, ADRs, runbook, reference docs, and harness test suite
+- Add the App Mesh (blue) and VPC Lattice (green) manifest template stacks with the
+  `.env` → envsubst rendering pipeline (allowlist substitution, deferred-value auto-lookup
+  with sentinels, unresolved-variable guard)
+- Add blue/green migration orchestration with plan/apply lifecycle, state-detected idempotent
+  resume, placeholder guards, and automatic blue fallback on failed cutover (`scripts/migrate.sh`)
+- Add full-teardown rollback with fail-closed gates, an edge-path live check before the
+  irreversible route deletion, and bounded finalizer waits (`scripts/rollback.sh`)
+- Add a read-only live migration dashboard: traffic-path diagram with active color, IAM-auth
+  state, stale sigv4 `--host` detection, and a cluster-inferred checklist (`scripts/migration-dashboard.sh`)
+- Add a parameterized zero-downtime cutover measurement tool with per-request failure indices
+  (`scripts/measure-cutover.sh`) — measured 300/300 success with two switches inside the window
+- Add IAM authentication as the mTLS replacement (sigv4-proxy sidecar + IAMAuthPolicy) with
+  convergence-polled verification: unsigned 403 / signed 200 / other identity 403
+- Add Lattice→Pod re-encryption for end-to-end TLS (`bluegreen/07-backend-tls.yaml.tpl`,
+  `bluegreen/create-backend-tls-cert.sh`) — no ACM needed for the Lattice-generated domain
+- Add optional sigv4-proxy auto-injection with webhook safety patches (failurePolicy=Ignore +
+  namespaceSelector, fail-closed patch verification) and an injection-gap detector (`sigv4-inject/`)
+- Add the documentation set: bilingual architecture doc, detailed migration procedure,
+  ADR-001/002, cutover runbook, reference layers, and a 90+ test harness suite
 
 ### Changed
-- Gateway listeners reorganized to `http:80` / `https:443` (Terminate, no ACM) / `tls:8443` (Passthrough)
-- `switch-edge.sh` now switches every running edge pod (was: arbitrary single pod)
+- Reorganize Gateway listeners to `http:80` / `https:443` (Terminate, no ACM) / `tls:8443`
+  (Passthrough); parameterize listener ports and the sigv4 upstream scheme in `.env`
+- Switch every running edge pod on cutover instead of an arbitrary single pod (`bluegreen/switch-edge.sh`)
+- Rewrite README and CHANGELOG in the bilingual overview format; the detailed runbook moved
+  to `docs/migration-procedure.md`
 
-<!-- Reference links: git remote 설정 후 GitHub compare URL 추가 -->
+### Fixed
+- Replace one-shot verifications vulnerable to the Lattice provisioning window (connection
+  reset/502 → 404 → 200, ~1 minute measured) with polling in the green-path and
+  end-to-end TLS checks
+- Poll the edge path until IAMAuthPolicy enforcement converges to 403 — enforcement
+  propagates per path/connection (measured), so a one-shot check right after apply misreads
+- Exclude Terminating pods (deletionTimestamp set, phase still Running) from edge pod
+  selection across the switch/orchestration/dashboard scripts
+
+[Unreleased]: https://github.com/whchoi98/appmesh-migration/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/whchoi98/appmesh-migration/releases/tag/v0.1.0
 
 ---
 
@@ -49,23 +69,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-08-24
+
 ### Added
-- plan/apply 라이프사이클, 단계 감지, 플레이스홀더 가드, blue 자동 복귀를 갖춘
-  blue/green 마이그레이션 오케스트레이션 스크립트 (`scripts/migrate.sh`)
-- fail-closed 게이트와 유한 finalizer 대기를 갖춘 전체 철거 원복 스크립트 (`scripts/rollback.sh`)
-- 트래픽 경로 실시간 시각화를 제공하는 읽기 전용 셸 대시보드 (`scripts/migration-dashboard.sh`)
-- end-to-end TLS 를 위한 Lattice→Pod 재암호화 스택 (`bluegreen/07-backend-tls.yaml.tpl`,
-  `bluegreen/create-backend-tls-cert.sh`)
-- 웹훅 안전장치 패치와 주입 누락 탐지기를 갖춘 sigv4-proxy 자동 주입 (`sigv4-inject/`)
-- 실패 인덱스 보고를 갖춘 무중단 전환 측정 도구 (`scripts/measure-cutover.sh`);
-  전체 사이클 라이브 검증 완료 (원복 → 마이그레이션 → 300요청 무실패 실측 → 인증 → e2e TLS)
-- 대시보드 보강: GREEN 경로의 IAM 인증 상태 동적 표시, Route 재생성 후 sigv4
-  `--host` 스테일 감지
-- Claude Code 프로젝트 구조: 루트/모듈 CLAUDE.md, hooks, skills, commands, agents,
-  아키텍처 문서, ADR, 런북, 레퍼런스 문서, 하네스 테스트 스위트
+- App Mesh(blue)·VPC Lattice(green) 매니페스트 템플릿 스택과 `.env` → envsubst 렌더링
+  파이프라인 추가 (allowlist 치환, 지연 확정 값 자동 조회 + 센티널, 미치환 변수 가드)
+- plan/apply 라이프사이클·상태 감지 멱등 재개·플레이스홀더 가드·전환 실패 시 blue 자동
+  복귀를 갖춘 blue/green 마이그레이션 오케스트레이션 추가 (`scripts/migrate.sh`)
+- fail-closed 게이트, 비가역 라우트 삭제 전 edge 경로 실측, 유한 finalizer 대기를 갖춘
+  전체 원복 추가 (`scripts/rollback.sh`)
+- 읽기 전용 실시간 마이그레이션 대시보드 추가: 활성 색상 트래픽 경로 다이어그램, IAM 인증
+  상태, sigv4 `--host` 스테일 감지, 클러스터 추론 체크리스트 (`scripts/migration-dashboard.sh`)
+- 요청별 실패 인덱스를 보고하는 무중단 전환 측정 도구 추가 (`scripts/measure-cutover.sh`) —
+  측정 창 내 전환 2회 포함 300/300 성공 실측
+- mTLS 대체 IAM 인증 추가 (sigv4-proxy 사이드카 + IAMAuthPolicy), 수렴 폴링 검증:
+  무서명 403 / 서명 200 / 타 신원 403
+- end-to-end TLS를 위한 Lattice→Pod 재암호화 추가 (`bluegreen/07-backend-tls.yaml.tpl`,
+  `bluegreen/create-backend-tls-cert.sh`) — Lattice 생성 도메인은 ACM 불필요
+- 웹훅 안전장치 패치(failurePolicy=Ignore + namespaceSelector, fail-closed 패치 검증)와
+  주입 누락 탐지기를 갖춘 선택적 sigv4-proxy 자동 주입 추가 (`sigv4-inject/`)
+- 문서 세트 추가: 이중언어 아키텍처 문서, 마이그레이션 상세 절차서, ADR-001/002,
+  전환 런북, reference 레이어, 90+개 하네스 테스트 스위트
 
 ### Changed
-- Gateway 리스너를 `http:80` / `https:443`(Terminate, ACM 불필요) / `tls:8443`(Passthrough) 으로 재편
-- `switch-edge.sh` 가 실행 중인 모든 edge pod 를 전환 (이전: 임의 단일 pod)
+- Gateway 리스너를 `http:80` / `https:443`(Terminate, ACM 불필요) / `tls:8443`(Passthrough)
+  으로 재편, 리스너 포트와 sigv4 upstream 스킴을 `.env`로 파라미터화
+- 전환 시 임의 단일 pod 대신 실행 중인 모든 edge pod 전환 (`bluegreen/switch-edge.sh`)
+- README·CHANGELOG를 이중언어 개요 포맷으로 재작성, 상세 런북은
+  `docs/migration-procedure.md`로 이동
 
-<!-- Reference links: git remote 설정 후 GitHub compare URL 추가 -->
+### Fixed
+- Lattice 프로비저닝 창(connection reset/502 → 404 → 200, 약 1분 실측)에 취약한 단발
+  검증을 green 경로·end-to-end TLS 검사에서 폴링으로 교체
+- IAMAuthPolicy 반영이 경로/커넥션별로 전파되는 실측에 따라 edge 경로의 403 수렴까지
+  폴링 — apply 직후 단발 검사는 오판
+- edge pod 선택에서 Terminating pod(deletionTimestamp 설정, phase는 Running 유지) 제외 —
+  전환/오케스트레이션/대시보드 스크립트 공통 적용
+
+[Unreleased]: https://github.com/whchoi98/appmesh-migration/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/whchoi98/appmesh-migration/releases/tag/v0.1.0

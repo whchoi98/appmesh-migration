@@ -24,7 +24,8 @@ request failures. Two migration strategies were tested on the live cluster.
   Envoy drain). Lowering TTL to 30s still leaves ~36s of failures.
 
 ### Option 2: Blue/green (build green stack in `demo-green`, switch entry point only)
-- **Pros**: Measured 0 failures in 269 requests across cutover and rollback. `demo` is never
+- **Pros**: Measured 0 failures across cutover and rollback — 269 requests in the first
+  campaign, re-verified with 300 requests × 2 full cycles (2026-08-24). `demo` is never
   modified (no mesh label on green namespace → no sidecar injection, no Cloud Map registration),
   so there is no DNS-stale window and rollback is instant.
 - **Cons**: Double-stack cost during transition; green redis starts with a cold cache.
@@ -65,7 +66,8 @@ App Mesh 는 2026-09-30 지원 종료된다. 데모 앱을 요청 실패를 최�
   TTL 을 30s 로 낮춰도 약 36초의 실패가 남는다.
 
 ### 옵션 2: blue/green (`demo-green` 에 green 스택 구축, 진입점만 전환)
-- **장점**: 전환·롤백 269 요청 실패 0건 실측. `demo` 를 건드리지 않아(green 네임스페이스에
+- **장점**: 전환·롤백 실패 0건 실측 — 1차 269요청, 재검증 300요청 × 전체 사이클 2회
+  (2026-08-24). `demo` 를 건드리지 않아(green 네임스페이스에
   mesh 라벨 없음 → 사이드카 미주입·Cloud Map 미등록) DNS stale 구간이 없고 롤백이 즉시다.
 - **단점**: 전환 기간 이중 스택 비용; green redis 는 빈 캐시로 시작.
 

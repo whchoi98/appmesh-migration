@@ -23,10 +23,11 @@ bash scripts/migration-dashboard.sh          # 클러스터 접근 + 현재 마�
 
 ## Project Overview
 - Read `CLAUDE.md` for project context and conventions
-- Read `README.md` — 실행 런북 (Phase 0~6 절차)
-- Read `MIGRATION-GUIDE.md` — 실측 기반 마이그레이션 가이드 (함정과 근거)
+- Read `README.md` — 프로젝트 개요 (EN/KR)
+- Read `docs/migration-procedure.md` — **마이그레이션 상세 절차서** (게이트·함정·트러블슈팅)
+- Read `MIGRATION-GUIDE.md` — 실측 기반 마이그레이션 가이드 (수치와 근거)
 - Read `docs/architecture.md` for system design
-- Review `docs/decisions/` for architectural decisions
+- Review `docs/decisions/` for architectural decisions, `docs/runbooks/` for operations
 
 ## Development Workflow
 - Branch naming: `feat/`, `fix/`, `docs/`, `refactor/`
