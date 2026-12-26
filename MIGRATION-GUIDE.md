@@ -6,7 +6,7 @@
 | 항목 | 값 |
 |---|---|
 | 검증일 | 1차 2026-08-20 · 2차 재검증 2026-08-21 (`.env` 구조로 전 단계 재실행) |
-| 계정 / 리전 | 061525506239 / ap-northeast-2 |
+| 계정 / 리전 | 123456789012 / ap-northeast-2 |
 | 클러스터 | `appmesh-lattice-mig` (EKS 1.33, eksctl 0.224.0) |
 | VPC | `vpc-0151a6dcd10c1c738` (lab-dmzvpc, GWLB 이그레스 방화벽 + 인터페이스 엔드포인트) |
 | 노드 | t3.xlarge × 2, AL2023, **전부 프라이빗 서브넷** |
@@ -665,7 +665,7 @@ AccessDeniedException: User: anonymous is not authorized to perform:
   because no service-based policy allows the vpc-lattice-svcs:Invoke action
 
 # 3: cache 신원 (IAM에 Invoke Allow는 있으나 Auth Policy Principal 아님)
-AccessDeniedException: User: arn:aws:sts::061525506239:assumed-role/...Role1-z3IS11uEBLKn/...
+AccessDeniedException: User: arn:aws:sts::123456789012:assumed-role/...Role1-z3IS11uEBLKn/...
   is not authorized to perform: vpc-lattice-svcs:Invoke ...
 ```
 
@@ -1261,7 +1261,7 @@ blue/green 이면 0 입니다(부록 C). 커스텀 도메인을 쓰는 경우에
 
 매니페스트는 모두 `*.yaml.tpl` 템플릿이며 환경 의존값은 `.env` 에서 주입됩니다.
 `bash scripts/render.sh` 로 `rendered/` 에 실제 매니페스트를 생성한 뒤 적용합니다.
-아래 문서 본문의 예시는 이 랩의 렌더링 결과값(`061525506239` / `ap-northeast-2`) 기준입니다.
+아래 문서 본문의 예시는 이 랩의 렌더링 결과값(`123456789012` / `ap-northeast-2`) 기준입니다.
 
 ```
 Appmesh-migration/

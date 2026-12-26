@@ -28,4 +28,4 @@ assert_grep_no_match "FP: Lattice domain (not a key)" 'AKIA[0-9A-Z]{16}' "backen
 assert_grep_no_match "FP: env placeholder" 'api[_-]?key\s*[:=]\s*["\x27][^"\x27]{8,}' 'API_KEY=""'
 
 # --- 계정/VPC ID 는 시크릿 패턴이 아님 (이 랩은 리소스 식별자만 다룸) ---
-assert_grep_no_match "FP: AWS account id (identifier, not secret)" 'AKIA[0-9A-Z]{16}' "061525506239"
+assert_grep_no_match "FP: AWS account id (identifier, not secret)" 'AKIA[0-9A-Z]{16}' "123456789012"
